@@ -1,4 +1,4 @@
-# HarnMaster Comprehensive Pricelist (`hm3-cpl-fgu`)
+# HarnMaster Comprehensive Pricelist (`HarnMaster-CPL`)
 
 Converts [toastygm/hm3-cpl](https://github.com/toastygm/hm3-cpl) (Foundry VTT HÃ¢rnMaster 3 Comprehensive Price Lists) into the **HarnMaster Comprehensive Pricelist** Fantasy Grounds Unity (`.mod`) module for the **HarnMaster3.5E** ruleset.
 
@@ -17,7 +17,7 @@ Converts [toastygm/hm3-cpl](https://github.com/toastygm/hm3-cpl) (Foundry VTT HÃ
 - Python 3.9+ (standard library only, no third-party packages required)
 - Clone the repository (all upstream data files and commit history are vendored directly in `upstream/hm3-cpl/` via `git subtree`):
   ```bash
-  git clone https://github.com/FGMephisto/hm3-cpl-fgu.git
+  git clone https://github.com/FGMephisto/HarnMaster-CPL.git
   ```
 
 ## Building the Module

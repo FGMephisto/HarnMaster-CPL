@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
@@ -171,6 +172,7 @@ HERB_ITEMS: set[str] = {
     "Joldraiven (Equine Stimulant)",
     "Kargele (Healing)",
     "Lavaryctia (Sopoforic)",
+    "Lavaryctia (Soporific)",
     "Leortevald (Poison)",
     "Olrui / Monogium (Stimulant)",
     "Perigwar (Aphrodisiac)",
@@ -269,6 +271,7 @@ EXTRA_PROVISIONS: set[str] = {
     "Sugar",
     "Oil, Cooking",
     "Fodder",
+    "Garlic bulb",
 }
 
 GEM_KEYWORDS: list[str] = [
@@ -334,6 +337,15 @@ HORSE_COMMON_NOTES = (
     "superb horses up to double. Load Rating (Str × 8) is the weight in lbs the horse can carry "
     "without encumbrance penalty (approx. 50 lbs of riding tack before rider mounts)."
 )
+
+# Weapons and armor from upstream already present in HarnMaster3.5E_Core_Rules.mod,
+# keyed by pack label so unrelated homonyms (e.g. Market Fisherman's "Pike" fish) are kept.
+CORE_RULES_EXCLUDED_ITEMS: dict[str, set[str]] = {
+    "Armorer": {"Ring Leggings"},
+    "Clothier": {"Cloth Robe"},
+    "Metalcrafter - Toolmaker": {"Sickle"},
+    "Woodcrafter - General": {"Club", "Grainflail", "Maul", "Staff"},
+}
 
 # Supplemental items not present in upstream toastygm/hm3-cpl packs, keyed by pack label.
 SUPPLEMENTAL_ITEMS: dict[str, list[dict]] = {
@@ -532,33 +544,192 @@ def resolve_container_subtype(name: str) -> str:
     return ""
 
 
+def classify_herb_subtype(name: str) -> str:
+    """Return a meaningful subtype for an Herbs item."""
+    nl = name.lower()
+    if "(poison)" in nl:
+        return "Poisons"
+    if any(k in nl for k in ("antidote", "healing", "eye cure", "anesthetic", "emetic", "contraceptive", "fertility")):
+        return "Antidotes & Healing"
+    if nl.startswith("herb,"):
+        return "Raw Herbs"
+    return "Drugs & Stimulants"
+
+
+def classify_musical_instrument_subtype(name: str) -> str:
+    """Return a meaningful subtype for a Musical Instrument item."""
+    nl = name.lower()
+    if any(k in nl for k in ("bell", "chime", "clappers", "drum")):
+        return "Percussion"
+    if any(k in nl for k in ("bagpipes", "flute", "horn", "pipes")):
+        return "Wind"
+    return "Strings"
+
+
+def classify_provision_subtype(name: str, pack_label: str) -> str:
+    """Return a meaningful subtype for a Provisions item."""
+    nl = name.lower()
+    if pack_label == "Innkeeper" or nl == "tea":
+        return "Beverages"
+    if pack_label == "Market Butcher":
+        return "Meat & Poultry"
+    if pack_label == "Market Fisherman":
+        return "Fish & Seafood"
+    if pack_label == "Market Salter" or nl in {"sugar", "oil, cooking", "fodder"} or nl.startswith("honey"):
+        return "Pantry & Feed"
+    if pack_label == "Market Miller" or nl in {"barley", "oats", "rye", "wheat", "pie, fruit", "pie, meat"}:
+        return "Baked Goods & Grain"
+    if any(k in nl for k in ("butter", "cheese", "cream", "curds", "eggs", "milk")):
+        return "Dairy & Eggs"
+    return "Produce"
+
+
+def classify_furnishing_subtype(name: str) -> str | None:
+    """Return Furnishings subtype if the item is a furnishing, cookware, or tableware item."""
+    nl = name.lower()
+    if name in FURNISHING_GENERAL_ITEMS:
+        return "Pottery & Decor" if nl == "tapestry" else "Furniture"
+    if name in FURNISHING_TABLEWARE_ITEMS or nl in {
+        "bowl, copper", "cup, copper", "goblet, glass", "plate, tin", "horn, drinking",
+        "drinking beaker", "drinking cup", "drinking flagon", "drinking tankard",
+        "plate, dining", "plate, serving", "platter",
+    } or nl.startswith("bowl, serving"):
+        return "Tableware"
+    if (
+        nl.startswith(("baking dish", "pan,", "pipkin", "pot, cooking", "pot, infusing", "cauldron"))
+        or nl in {"skillet", "cooking pot, copper", "knife, kitchen", "ladle, copper", "spit and stand, iron"}
+    ):
+        return "Cookware"
+    if name in FURNISHING_POTTER_ITEMS:
+        return "Pottery & Decor"
+    return None
+
+
+def classify_trade_good_subtype(name: str, pack_label: str) -> str | None:
+    """Return Trade Goods subtype if the item is a raw material or bulk trade good."""
+    nl = name.lower()
+    if name in SPICE_ITEMS:
+        return "Spices"
+    if pack_label == "Dyer":
+        return "Dyes"
+    if pack_label == "Hideworker" and (nl.startswith("hide,") or nl.startswith("leather, tanned")):
+        return "Hides & Pelts"
+    if (
+        (pack_label == "Clothier" and nl.startswith("bolt of "))
+        or nl == "cloth, canvas per sq yd"
+        or nl in {"fleece", "wool, raw", "flax", "feathers"}
+    ):
+        return "Textiles & Fibers"
+    if pack_label == "Timerwright" or nl.startswith("wood, coppiced"):
+        return "Timber"
+    if (
+        nl in {"clay body, ready to use", "coal", "flint", "rock salt", "glass", "limestone, powdered", "talc, rough"}
+        or nl.startswith(("chalk, ", "stone, "))
+    ):
+        return "Stone & Minerals"
+    if name in {"Bone (for carving)", "Ivory", "Whalebone", "Horn, Narwhal", "Ambergris (fixative)", "Hay"} or nl == "bone/horn":
+        return "Raw Materials"
+    if (
+        pack_label == "Miner"
+        or (pack_label == "Jeweler" and any(m in nl for m in METALS_KEYWORDS))
+    ):
+        return "Metals"
+    return None
+
+
+def classify_adventuring_gear_subtype(name: str, pack_label: str) -> str:
+    """Return a meaningful subtype for remaining Adventuring Gear items."""
+    nl = name.lower()
+    if name in LIGHTING_ITEMS or nl == "brazier":
+        return "Lighting"
+    if (
+        pack_label == "Tentmaker" and nl != "sack, canvas"
+    ) or nl.startswith(("bedroll", "blanket", "sheet, ", "towel, ")) or nl in {
+        "mattress", "carpet, wool", "cloak, wool", "tarpaulin",
+    }:
+        return "Bedding & Camp"
+    if (
+        pack_label == "Locksmith" or pack_label == "Metalcrafter - Locksmith"
+        or nl in {"ball and chain", "fetters", "keys"}
+        or nl.startswith("lock,")
+    ):
+        return "Locks & Restraints"
+    if (
+        pack_label == "Lexigrapher"
+        or nl in {"inkpot", "inkwell, glass", "inkwell, copper", "metysso (invisible ink)", "wax, sealing", "seal, wax imprinting"}
+    ):
+        return "Writing & Seals"
+    if (
+        nl.startswith(("rope,", "piton", "grappling hook", "chain,", "twine"))
+        or nl in {"block & tackle", "tackle block", "ladder", "string", "net, weighted, per 5 ft sq."}
+    ):
+        return "Rope & Climbing"
+    if (
+        pack_label == "Perfumer"
+        or nl in {"brush, hair", "comb", "comb, hair", "razor, shaving", "sponges , each", "talc, fine"}
+        or nl.startswith("mirror,")
+    ):
+        return "Grooming & Cosmetics"
+    if (
+        nl.startswith(("barrel,", "basket,", "bottle", "bucket,", "cage,", "flask,", "jar,", "vial,", "water skin"))
+        or nl in {"box", "chest", "money box", "paper case, leather", "sack, canvas", "spice box", "trunk"}
+    ):
+        return "Vessels & Storage"
+    if (
+        nl.startswith(("caltrops", "quiver", "trap, hunting"))
+        or nl in {
+            "baldric, shoulder", "belt, waist", "bow case", "bowstring", "fishhooks, pack of 12",
+            "fishing line, per 10 ft.", "gauntlet, falconer’s", "harpoon", "horn, bone, hunting",
+            "horn, hunting", "scabbard",
+        }
+    ):
+        return "Hunting & Combat Gear"
+    if nl in {"collar", "comb, horse", "horseshoe", "leash", "muzzle", "spurs"}:
+        return "Animal Gear"
+    if (
+        nl.startswith(("crucible", "tile,", "window,", "oil, ", "needles, "))
+        or nl in {
+            "beeswax", "brick, fire clay", "buttons, pack of 4 (matching)", "fence, 4’ high",
+            "glue, pint", "grease", "grindstone", "lace", "lard", "loom",
+            "loom weight, unglazed earthenware", "millstone", "molds, unglazed stoneware",
+            "nails, pack of 24", "needle & thread", "paint, per gallon", "plough, wooden blade",
+            "spigot", "spikes", "spindlewhorl", "tape, measure, cloth", "tar", "thread, flax",
+            "wire, copper",
+        }
+    ):
+        return "Craft & Building Supplies"
+    return "Miscellaneous"
+
+
 def classify_miscgear(name: str, pack_label: str) -> tuple[str, str]:
     """Return (type, subtype) for a Foundry miscgear item."""
     nl = name.lower()
 
     if name in HERB_ITEMS:
-        return ("Herbs", "")
+        return ("Herbs", classify_herb_subtype(name))
     if name in MEDICAL_ITEMS:
-        return ("Medical", "")
+        return ("Medical", "Medical Supplies")
     if name in VEHICLE_COMPONENT_ITEMS:
-        return ("Vehicle Component", "")
+        vc_subtype = "Naval" if pack_label == "Shipwright" else "Land & Winter"
+        return ("Vehicle Component", vc_subtype)
+    if name in EXTRA_PROVISIONS or (pack_label in PROVISIONS_PACKS and name not in EXCLUDED_PROVISIONS):
+        return ("Provisions", classify_provision_subtype(name, pack_label))
+    furnishing_subtype = classify_furnishing_subtype(name)
+    if furnishing_subtype is not None:
+        return ("Furnishings", furnishing_subtype)
     if name in SPICE_ITEMS:
         return ("Trade Goods", "Spices")
-    if name in LIGHTING_ITEMS:
-        return ("Adventuring Gear", "Lighting")
-    if name in EXTRA_PROVISIONS or (pack_label in PROVISIONS_PACKS and name not in EXCLUDED_PROVISIONS):
-        return ("Provisions", "")
-    if name in FURNISHING_GENERAL_ITEMS or name in FURNISHING_POTTER_ITEMS or name in FURNISHING_TABLEWARE_ITEMS:
-        return ("Furnishings", "")
-    if any(gw in nl for gw in GEM_KEYWORDS) and not any(m in nl for m in METALS_KEYWORDS) and "jeweler" not in nl:
-        return ("Gems", "")
     if (
-        pack_label in {"Miner", "Timerwright", "Dyer"}
-        or name in TRADE_GOODS_RAW_ITEMS
-        or (pack_label == "Clothier" and name.startswith("Bolt of cloth"))
-        or (pack_label == "Jeweler" and any(m in nl for m in METALS_KEYWORDS + ["glass", "ivory", "bone/horn"]))
+        nl != "ambergris (fixative)"
+        and any(gw in nl for gw in GEM_KEYWORDS)
+        and not any(m in nl for m in METALS_KEYWORDS)
+        and "jeweler" not in nl
     ):
-        return ("Trade Goods", "")
+        gem_subtype = "Uncut" if ("uncut" in nl or pack_label == "Miner") else "Cut"
+        return ("Gems", gem_subtype)
+    trade_subtype = classify_trade_good_subtype(name, pack_label)
+    if trade_subtype is not None:
+        return ("Trade Goods", trade_subtype)
     if name in WATERBORNE_VEHICLES:
         return ("Waterborne Vehicles", WATERBORNE_VEHICLES[name])
     if name in DRAWN_VEHICLES:
@@ -566,7 +737,7 @@ def classify_miscgear(name: str, pack_label: str) -> tuple[str, str]:
     if name in TACK_AND_HARNESS_ITEMS:
         return ("Tack, Harness, And Drawn Vehicles", "Tack & Harness")
     if pack_label in MUSICAL_INSTRUMENT_PACKS or name in MUSICAL_INSTRUMENT_ITEMS:
-        return ("Musical Instrument", "")
+        return ("Musical Instrument", classify_musical_instrument_subtype(name))
     if pack_label in NAVIGATOR_TOOLS_PACKS:
         return ("Tools", "Navigator's Tools")
     if name in THIEVES_TOOLS_ITEMS:
@@ -575,7 +746,7 @@ def classify_miscgear(name: str, pack_label: str) -> tuple[str, str]:
         return ("Tools", "Gaming Set")
     if name in ARTISAN_TOOLS_ITEMS:
         return ("Tools", "Artisan's Tools")
-    return ("Adventuring Gear", "")
+    return ("Adventuring Gear", classify_adventuring_gear_subtype(name, pack_label))
 
 
 def parse_pricing_unit(notes: str) -> tuple[str, str]:
@@ -670,6 +841,66 @@ def add_formatted_description(parent: ET.Element, paragraphs: list[str]) -> None
         p.text = para
 
 
+TITLE_MINOR_WORDS: set[str] = {
+    "a", "an", "and", "as", "at", "by", "for", "from", "in", "of",
+    "on", "or", "per", "the", "to", "w/", "with",
+}
+
+TITLE_UNIT_WORDS: set[str] = {
+    "ct.", "ct", "ea.", "ft.", "ft", "gal.", "gal", "in.", "in",
+    "lb.", "lb", "lbs.", "lbs", "oz.", "oz", "pt.", "pt", "qt.", "qt",
+    "sq.", "sq", "yd.", "yd",
+}
+
+
+def _capitalize_title_word(word: str, is_first: bool) -> str:
+    """Capitalize a single token according to English title-case rules."""
+    if not word:
+        return word
+    m = re.match(r'^([("“\']*)(.+?)([)"”\',.;:]*)$', word)
+    if not m:
+        return word
+    lead, core, trail = m.groups()
+    core_lower = core.lower()
+    core_with_trail = (core + trail).lower()
+
+    if core_with_trail in TITLE_UNIT_WORDS or core_lower in TITLE_UNIT_WORDS:
+        return lead + core_lower + trail
+
+    if not is_first and (core_lower in TITLE_MINOR_WORDS or core_with_trail in TITLE_MINOR_WORDS):
+        return lead + core_lower + trail
+
+    if "-" in core:
+        parts = core.split("-")
+        new_parts = [
+            p.lower() if (idx > 0 and p.lower() in TITLE_MINOR_WORDS) else (p[0].upper() + p[1:] if p else p)
+            for idx, p in enumerate(parts)
+        ]
+        return lead + "-".join(new_parts) + trail
+
+    return lead + core[0].upper() + core[1:] + trail
+
+
+def normalize_item_name(name: str) -> str:
+    """Normalize an item name to consistent English title case."""
+    cleaned = re.sub(r"\s+,", ",", name.strip())
+    cleaned = re.sub(r"\s{2,}", " ", cleaned)
+    tokens = cleaned.split(" ")
+    out: list[str] = []
+    for i, tok in enumerate(tokens):
+        if tok in {"/", "&", "-"}:
+            out.append(tok)
+        elif "/" in tok and tok.lower() != "w/":
+            sub = "/".join(
+                _capitalize_title_word(part, is_first=(i == 0 and j == 0))
+                for j, part in enumerate(tok.split("/"))
+            )
+            out.append(sub)
+        else:
+            out.append(_capitalize_title_word(tok, is_first=(i == 0)))
+    return " ".join(out)
+
+
 def convert_item(
     item: dict,
     node_id: str,
@@ -679,10 +910,11 @@ def convert_item(
     system = item.get("system", {})
     foundry_type = item.get("type", "")
     name = (item.get("name") or "").strip()
+    display_name = normalize_item_name(name)
 
     item_el = ET.Element(node_id)
-    add_typed_elem(item_el, "name", "string", name)
-    add_typed_elem(item_el, "nonid_name", "string", name)
+    add_typed_elem(item_el, "name", "string", display_name)
+    add_typed_elem(item_el, "nonid_name", "string", display_name)
     add_typed_elem(item_el, "version", "string", "2024")
     add_typed_elem(item_el, "vendor", "string", pack_label)
 
@@ -758,12 +990,13 @@ def convert_item(
     return item_el
 
 
-def build_definition_xml(upstream_version: str) -> bytes:
+def build_definition_xml() -> bytes:
     """Generate definition.xml bytes for the FGU module."""
     root = ET.Element("root", ROOT_ATTRS)
-    ET.SubElement(root, "name").text = "HarnMaster Comprehensive Pricelist"
+    ET.SubElement(root, "name").text = "HârnMaster Comprehensive Pricelist"
+    ET.SubElement(root, "displayname").text = "HârnMaster Comprehensive Pricelist"
     ET.SubElement(root, "category").text = "Equipment"
-    ET.SubElement(root, "author").text = f"Toasty / Scythen (hm3-cpl v{upstream_version}, FGU conversion)"
+    ET.SubElement(root, "author").text = "Original Source: Toasty / Scythen"
     ET.SubElement(root, "ruleset").text = "HarnMaster3.5E"
     ET.indent(root, space="\t")
     return b'<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(root, encoding="utf-8") + b"\n"
@@ -792,9 +1025,10 @@ def build_client_xml(upstream_dir: Path) -> tuple[bytes, Counter[str], int]:
 
     root = ET.Element("root", ROOT_ATTRS)
     item_root = ET.SubElement(root, "item")
+    cat_el = ET.SubElement(item_root, "category", {"name": "CPL"})
 
     type_counts: Counter[str] = Counter()
-    next_id = 1
+    all_records: list[tuple[dict, str]] = []
 
     for pack in packs:
         pack_label = pack["label"].strip()
@@ -802,20 +1036,26 @@ def build_client_xml(upstream_dir: Path) -> tuple[bytes, Counter[str], int]:
         if not pack_file.is_file():
             raise FileNotFoundError(f"Missing pack database file: {pack_file}")
 
-        cat_el = ET.SubElement(item_root, "category", {"name": pack_label})
-
         lines = [
             line for line in pack_file.read_text(encoding="utf-8").splitlines() if line.strip()
         ]
+        excluded = CORE_RULES_EXCLUDED_ITEMS.get(pack_label, set())
         records = [json.loads(line) for line in lines]
+        if excluded:
+            records = [r for r in records if (r.get("name") or "").strip() not in excluded]
         records.extend(SUPPLEMENTAL_ITEMS.get(pack_label, []))
-        records.sort(key=lambda r: (r.get("name") or "").lower())
 
         for rec in records:
-            node_id = f"id-{next_id:05d}"
-            next_id += 1
-            cat_el.append(convert_item(rec, node_id, pack_label))
-            type_counts[rec.get("type", "unknown")] += 1
+            all_records.append((rec, pack_label))
+
+    all_records.sort(
+        key=lambda item: (normalize_item_name(item[0].get("name") or "").lower(), item[1].lower())
+    )
+
+    for next_id, (rec, pack_label) in enumerate(all_records, start=1):
+        node_id = f"id-{next_id:05d}"
+        cat_el.append(convert_item(rec, node_id, pack_label))
+        type_counts[rec.get("type", "unknown")] += 1
 
     build_library_section(root)
     ET.indent(root, space="\t")
@@ -838,7 +1078,7 @@ def validate_xml(xml_bytes: bytes) -> int:
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     default_upstream = repo_root / "upstream" / "hm3-cpl"
-    default_output = repo_root.parent / "HarnMaster3.5E_CPL.mod"
+    default_output = repo_root.parent.parent / "modules" / "HarnMaster3.5E_CPL.mod"
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -851,14 +1091,14 @@ def main() -> int:
         "--output",
         type=Path,
         default=default_output,
-        help="Output .mod path (default: ../HarnMaster3.5E_CPL.mod)",
+        help="Output .mod path (default: ../../modules/HarnMaster3.5E_CPL.mod)",
     )
     args = parser.parse_args()
 
     manifest = json.loads((args.upstream / "module.json").read_text(encoding="utf-8"))
     upstream_version = manifest.get("version", "unknown")
 
-    definition_bytes = build_definition_xml(upstream_version)
+    definition_bytes = build_definition_xml()
     client_bytes, type_counts, pack_count = build_client_xml(args.upstream)
     total_validated = validate_xml(client_bytes)
 
@@ -872,7 +1112,7 @@ def main() -> int:
 
     print(
         f"Built {args.output} from hm3-cpl v{upstream_version}: "
-        f"{pack_count} categories, {total_validated} items "
+        f"1 category (CPL, from {pack_count} packs), {total_validated} items "
         f"({dict(type_counts)})"
     )
     return 0

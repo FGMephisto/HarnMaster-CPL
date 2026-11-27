@@ -12,3 +12,19 @@ __pycache__/
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# Database files (except db.xml)
+db.*
+!db.xml
+*.db
+
+# Fantasy Grounds Unity campaign state & local files (not required for the mod)
+/chatlog.html
+/CampaignRegistry.lua
+/campaign.xml
+/extensionstate.xml
+/modulestate.xml
+/windowstate.xml
+/usersettings/
+/.agent/
+/.vscode/

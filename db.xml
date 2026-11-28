@@ -1702,6 +1702,7 @@
 				<cost type="string">57d</cost>
 				<name type="string">Linen Apron</name>
 				<nonid_name type="string">Linen Apron</nonid_name>
+				<picture type="token">campaign/images/Armor/Linen Apron.webp</picture>
 				<subtype type="string">Cloth</subtype>
 				<type type="string">Armor</type>
 				<vendor type="string">Clothier</vendor>
@@ -1717,6 +1718,7 @@
 				<cost type="string">8d</cost>
 				<name type="string">Linen Cap</name>
 				<nonid_name type="string">Linen Cap</nonid_name>
+				<picture type="token">campaign/images/Armor/Linen Cap.webp</picture>
 				<subtype type="string">Cloth</subtype>
 				<type type="string">Armor</type>
 				<vendor type="string">Clothier</vendor>
@@ -1732,6 +1734,7 @@
 				<cost type="string">6d</cost>
 				<name type="string">Linen Cowl</name>
 				<nonid_name type="string">Linen Cowl</nonid_name>
+				<picture type="token">campaign/images/Armor/Linen Cowl.webp</picture>
 				<subtype type="string">Cloth</subtype>
 				<type type="string">Armor</type>
 				<vendor type="string">Clothier</vendor>
@@ -1747,6 +1750,7 @@
 				<cost type="string">41d</cost>
 				<name type="string">Linen Dress</name>
 				<nonid_name type="string">Linen Dress</nonid_name>
+				<picture type="token">campaign/images/Armor/Linen Dress.webp</picture>
 				<subtype type="string">Cloth</subtype>
 				<type type="string">Armor</type>
 				<vendor type="string">Clothier</vendor>
@@ -1762,6 +1766,7 @@
 				<cost type="string">46d</cost>
 				<name type="string">Linen Leggings</name>
 				<nonid_name type="string">Linen Leggings</nonid_name>
+				<picture type="token">campaign/images/Armor/Linen Leggings.webp</picture>
 				<subtype type="string">Cloth</subtype>
 				<type type="string">Armor</type>
 				<vendor type="string">Clothier</vendor>
@@ -1777,6 +1782,7 @@
 				<cost type="string">41d</cost>
 				<name type="string">Linen Robe</name>
 				<nonid_name type="string">Linen Robe</nonid_name>
+				<picture type="token">campaign/images/Armor/Linen Robe.webp</picture>
 				<subtype type="string">Cloth</subtype>
 				<type type="string">Armor</type>
 				<vendor type="string">Clothier</vendor>
@@ -1792,6 +1798,7 @@
 				<cost type="string">43d</cost>
 				<name type="string">Linen Shirt</name>
 				<nonid_name type="string">Linen Shirt</nonid_name>
+				<picture type="token">campaign/images/Armor/Linen Shirt.webp</picture>
 				<subtype type="string">Cloth</subtype>
 				<type type="string">Armor</type>
 				<vendor type="string">Clothier</vendor>
@@ -1807,6 +1814,7 @@
 				<cost type="string">46d</cost>
 				<name type="string">Linen Skirt</name>
 				<nonid_name type="string">Linen Skirt</nonid_name>
+				<picture type="token">campaign/images/Armor/Linen Skirt.webp</picture>
 				<subtype type="string">Cloth</subtype>
 				<type type="string">Armor</type>
 				<vendor type="string">Clothier</vendor>
@@ -1822,6 +1830,7 @@
 				<cost type="string">51d</cost>
 				<name type="string">Linen Surcoat</name>
 				<nonid_name type="string">Linen Surcoat</nonid_name>
+				<picture type="token">campaign/images/Armor/Linen Surcoat.webp</picture>
 				<subtype type="string">Cloth</subtype>
 				<type type="string">Armor</type>
 				<vendor type="string">Clothier</vendor>
@@ -1837,6 +1846,7 @@
 				<cost type="string">57d</cost>
 				<name type="string">Linen Tunic</name>
 				<nonid_name type="string">Linen Tunic</nonid_name>
+				<picture type="token">campaign/images/Armor/Linen Tunic.webp</picture>
 				<subtype type="string">Cloth</subtype>
 				<type type="string">Armor</type>
 				<vendor type="string">Clothier</vendor>
@@ -1852,6 +1862,7 @@
 				<cost type="string">27d</cost>
 				<name type="string">Linen Vest</name>
 				<nonid_name type="string">Linen Vest</nonid_name>
+				<picture type="token">campaign/images/Armor/Linen Vest.webp</picture>
 				<subtype type="string">Cloth</subtype>
 				<type type="string">Armor</type>
 				<vendor type="string">Clothier</vendor>

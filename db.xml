@@ -1731,6 +1731,7 @@
 				<armor_edge type="number">1</armor_edge>
 				<armor_fire type="number">1</armor_fire>
 				<armor_point type="number">1</armor_point>
+				<armor_size type="number">6</armor_size>
 				<cost type="string">6d</cost>
 				<name type="string">Linen Cowl</name>
 				<nonid_name type="string">Linen Cowl</nonid_name>
@@ -1740,6 +1741,7 @@
 				<vendor type="string">Clothier</vendor>
 				<version type="string">2024</version>
 				<weight type="number">0.8</weight>
+				<weight_base type="number">0.8</weight_base>
 			</id-00135>
 			<id-00136>
 				<armor_blunt type="number">1</armor_blunt>
@@ -9982,6 +9984,9 @@
 	<picture>
 		<public />
 	</picture>
+	<reference>
+		<armor />
+	</reference>
 	<settings>
 		<sound>
 			<ss />

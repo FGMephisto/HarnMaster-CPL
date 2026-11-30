@@ -15,57 +15,22 @@ Converts [toastygm/hm3-cpl](https://github.com/toastygm/hm3-cpl) (Foundry VTT HÃ
 ## Prerequisites
 
 - Python 3.9+ (standard library only, no third-party packages required)
-- Clone the repository (all upstream data files and commit history are vendored directly in `upstream/hm3-cpl/` via `git subtree`):
-  ```bash
-  git clone https://github.com/FGMephisto/HarnMaster-CPL.git
-  ```
+- `db.xml` is the converted Fantasy Grounds Unity authoring campaign database. Upstream files from `toastygm/hm3-cpl` are **not** vendored or downloaded locally once converted.
 
-## Building the Module
+## Checking Upstream Changes (`toastygm/hm3-cpl`)
 
-From the repository root:
-
-```bash
-python scripts/build_mod.py
-```
-
-By default, this outputs `../HarnMaster3.5E_CPL.mod` (directly into `channels/Test/modules/HarnMaster3.5E_CPL.mod` when cloned there). Use `--output` to specify a custom path:
-
-```bash
-python scripts/build_mod.py --output dist/HarnMaster3.5E_CPL.mod
-```
-
-## Comparing & Syncing Upstream (`toastygm/hm3-cpl`)
-
-All files and commit history from `toastygm/hm3-cpl` are stored directly inside `upstream/hm3-cpl/` so the data remains preserved even if the upstream repository disappears.
-
-To check and compare against `toastygm/hm3-cpl` for changes:
+The last-reviewed upstream commit is recorded in `upstream-tracking.json`. To inspect what has changed upstream without downloading any upstream files:
 
 ```bash
 # Check for new upstream commits and changed files
 python scripts/sync_upstream.py
 
-# Include full unified diff (optionally filter by path)
+# Include unified patches (optionally filter by path prefix)
 python scripts/sync_upstream.py --diff
 python scripts/sync_upstream.py --diff --path packs/
 
-# Pull upstream updates into upstream/hm3-cpl and rebuild the .mod
-python scripts/sync_upstream.py --pull
-python scripts/build_mod.py
-```
-
-Or using `git` directly:
-
-```bash
-# One-time remote setup in a fresh clone
-git remote add upstream-hm3-cpl https://github.com/toastygm/hm3-cpl.git
-git config remote.upstream-hm3-cpl.tagOpt --no-tags
-
-# Fetch and compare against the vendored tree
-git fetch --no-tags upstream-hm3-cpl main
-git diff --stat HEAD:upstream/hm3-cpl upstream-hm3-cpl/main
-
-# Pull updates into upstream/hm3-cpl
-git subtree pull --prefix=upstream/hm3-cpl upstream-hm3-cpl main
+# After reviewing/reflecting relevant changes into db.xml, advance the tracking baseline
+python scripts/sync_upstream.py --mark-synced
 ```
 
 ## Attribution & License

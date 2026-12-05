@@ -35,7 +35,7 @@
 	</effects>
 	<export>
 		<anyruleset type="number">0</anyruleset>
-		<author type="string">Original Source: Toasty / Scythen</author>
+		<author type="string">Original Source: Scythen / ToastyGM</author>
 		<category type="string">Equipment</category>
 		<displayname type="string">HârnMaster Comprehensive Pricelist</displayname>
 		<file type="string">HarnMaster3.5E_CPL</file>
@@ -45,43 +45,43 @@
 		<recordtypes>
 			<background>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</background>
 			<battle>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</battle>
 			<battlerandom>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</battlerandom>
 			<charsheet>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</charsheet>
 			<class>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</class>
 			<class_specialization>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</class_specialization>
 			<class_spell_list>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</class_spell_list>
 			<effect>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</effect>
 			<feat>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</feat>
 			<image>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</image>
 			<item>
 				<entries />
@@ -89,63 +89,63 @@
 			</item>
 			<itemtemplate>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</itemtemplate>
 			<location>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</location>
 			<modifier>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</modifier>
 			<npc>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</npc>
 			<quest>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</quest>
 			<race>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</race>
 			<race_subrace>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</race_subrace>
 			<skill>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</skill>
 			<soundset>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</soundset>
 			<spell>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</spell>
 			<story>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</story>
 			<storytemplate>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</storytemplate>
 			<table>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</table>
 			<treasureparcel>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</treasureparcel>
 			<vehicle>
 				<entries />
-				<select type="number">0</select>
+				<select type="number">1</select>
 			</vehicle>
 		</recordtypes>
 		<recordviews>
@@ -192,7 +192,7 @@
 				</bytype>
 			</vehicle>
 		</recordviews>
-		<thumbnail type="string">C:\\Users\\Phili\\OneDrive\\Dokumente\\RPG\\Fantasy Grounds Unity Data\\channels\\Test\\campaigns\\HarnMaster Price List\\assets\\thumbnail.png</thumbnail>
+		<thumbnail type="string">C:\\Users\\Phili\\OneDrive\\Dokumente\\RPG\\Fantasy Grounds Unity Data\\Backup\\HarnMaster3.5E Forge\\HarnMaster_Module_Price_List.png</thumbnail>
 		<tokens />
 	</export>
 	<item>
@@ -685,21 +685,6 @@
 				<version type="string">2024</version>
 				<weight type="number">6</weight>
 			</id-00052>
-			<id-00053>
-				<armor_blunt type="number">3</armor_blunt>
-				<armor_coverage type="string">Sk Nk</armor_coverage>
-				<armor_edge type="number">6</armor_edge>
-				<armor_fire type="number">3</armor_fire>
-				<armor_point type="number">4</armor_point>
-				<cost type="string">120d</cost>
-				<name type="string">Long Ring Cowl</name>
-				<nonid_name type="string">Long Ring Cowl</nonid_name>
-				<subtype type="string">Ring</subtype>
-				<type type="string">Armor</type>
-				<vendor type="string">Armorer</vendor>
-				<version type="string">2024</version>
-				<weight type="number">4</weight>
-			</id-00053>
 			<id-00054>
 				<armor_blunt type="number">2</armor_blunt>
 				<armor_coverage type="string">Sh Tx Ab Hp Gr Th</armor_coverage>
@@ -745,42 +730,13 @@
 				<version type="string">2024</version>
 				<weight type="number">19</weight>
 			</id-00056>
-			<id-00057>
-				<armor_blunt type="number">5</armor_blunt>
-				<armor_coverage type="string">Sh Ua Tx Ab Hp Gr</armor_coverage>
-				<armor_edge type="number">3</armor_edge>
-				<armor_fire type="number">4</armor_fire>
-				<armor_point type="number">2</armor_point>
-				<cost type="string">140d</cost>
-				<name type="string">Quilted Byrnie</name>
-				<nonid_name type="string">Quilted Byrnie</nonid_name>
-				<subtype type="string">Quilt</subtype>
-				<type type="string">Armor</type>
-				<vendor type="string">Armorer</vendor>
-				<version type="string">2024</version>
-				<weight type="number">10.8</weight>
-			</id-00057>
-			<id-00058>
-				<armor_blunt type="number">3</armor_blunt>
-				<armor_coverage type="string">Hp Gr Th Kn Ca Ft</armor_coverage>
-				<armor_edge type="number">6</armor_edge>
-				<armor_fire type="number">3</armor_fire>
-				<armor_point type="number">4</armor_point>
-				<cost type="string">308d</cost>
-				<name type="string">Ring Leggings</name>
-				<nonid_name type="string">Ring Leggings</nonid_name>
-				<subtype type="string">Ring</subtype>
-				<type type="string">Armor</type>
-				<vendor type="string">Armorer</vendor>
-				<version type="string">2024</version>
-				<weight type="number">17.6</weight>
-			</id-00058>
 			<id-00059>
 				<armor_blunt type="number">3</armor_blunt>
 				<armor_coverage type="string">Sh Ua Tx Ab</armor_coverage>
 				<armor_edge type="number">6</armor_edge>
 				<armor_fire type="number">3</armor_fire>
 				<armor_point type="number">4</armor_point>
+				<armor_size type="number">6</armor_size>
 				<cost type="string">350d</cost>
 				<name type="string">Ring Longshirt</name>
 				<nonid_name type="string">Ring Longshirt</nonid_name>
@@ -789,22 +745,8 @@
 				<vendor type="string">Armorer</vendor>
 				<version type="string">2024</version>
 				<weight type="number">22.2</weight>
+				<weight_base type="number">22.2</weight_base>
 			</id-00059>
-			<id-00060>
-				<armor_blunt type="number">3</armor_blunt>
-				<armor_coverage type="string">Sh Ua El Fo Tx Ab</armor_coverage>
-				<armor_edge type="number">6</armor_edge>
-				<armor_fire type="number">3</armor_fire>
-				<armor_point type="number">4</armor_point>
-				<cost type="string">301d</cost>
-				<name type="string">Ring Shirt</name>
-				<nonid_name type="string">Ring Shirt</nonid_name>
-				<subtype type="string">Ring</subtype>
-				<type type="string">Armor</type>
-				<vendor type="string">Armorer</vendor>
-				<version type="string">2024</version>
-				<weight type="number">22.4</weight>
-			</id-00060>
 			<id-00061>
 				<armor_blunt type="number">3</armor_blunt>
 				<armor_coverage type="string">Sh Ua El Tx Ab Hp Gr</armor_coverage>
@@ -865,36 +807,6 @@
 				<version type="string">2024</version>
 				<weight type="number">45.5</weight>
 			</id-00064>
-			<id-00065>
-				<armor_blunt type="number">2</armor_blunt>
-				<armor_coverage type="string">Sk</armor_coverage>
-				<armor_edge type="number">8</armor_edge>
-				<armor_fire type="number">1</armor_fire>
-				<armor_point type="number">5</armor_point>
-				<cost type="string">120d</cost>
-				<name type="string">Short Mail Cowl</name>
-				<nonid_name type="string">Short Mail Cowl</nonid_name>
-				<subtype type="string">Mail</subtype>
-				<type type="string">Armor</type>
-				<vendor type="string">Armorer</vendor>
-				<version type="string">2024</version>
-				<weight type="number">4</weight>
-			</id-00065>
-			<id-00066>
-				<armor_blunt type="number">3</armor_blunt>
-				<armor_coverage type="string">Sk</armor_coverage>
-				<armor_edge type="number">6</armor_edge>
-				<armor_fire type="number">3</armor_fire>
-				<armor_point type="number">4</armor_point>
-				<cost type="string">42d</cost>
-				<name type="string">Short Ring Cowl</name>
-				<nonid_name type="string">Short Ring Cowl</nonid_name>
-				<subtype type="string">Ring</subtype>
-				<type type="string">Armor</type>
-				<vendor type="string">Armorer</vendor>
-				<version type="string">2024</version>
-				<weight type="number">3.6</weight>
-			</id-00066>
 			<id-00067>
 				<cost type="string">0.25d</cost>
 				<name type="string">Bone (for carving)</name>
@@ -1654,21 +1566,6 @@
 				<version type="string">2024</version>
 				<weight type="number">1.2</weight>
 			</id-00129>
-			<id-00130>
-				<armor_blunt type="number">1</armor_blunt>
-				<armor_coverage type="string">Sh Ua El Fo Tx Ab Hp Gr Th Kn Ca</armor_coverage>
-				<armor_edge type="number">1</armor_edge>
-				<armor_fire type="number">1</armor_fire>
-				<armor_point type="number">1</armor_point>
-				<cost type="string">158d</cost>
-				<name type="string">Cloth Robe</name>
-				<nonid_name type="string">Cloth Robe</nonid_name>
-				<subtype type="string">Cloth</subtype>
-				<type type="string">Armor</type>
-				<vendor type="string">Clothier</vendor>
-				<version type="string">2024</version>
-				<weight type="number">7.9</weight>
-			</id-00130>
 			<id-00131>
 				<armor_blunt type="number">1</armor_blunt>
 				<armor_coverage type="string">Ft</armor_coverage>
